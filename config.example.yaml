@@ -1,0 +1,24 @@
+# config.yaml: single place to change all honeypot settings
+
+network:
+  bind_ip: "0.0.0.0"     # listen on all interfaces of the honeypot VM
+  ssh_port: 2222         # NOT 22: port 22 is your real SSH for administering the VM
+  telnet_port: 2323      # NOT 23: unprivileged ports (>1024) need no root
+  http_port: 8080        # fake admin/router login page
+
+database:
+  path: "data/honeypot.db"   # SQLite file storing every event
+
+ai:
+  enabled: false             # switch to true in Phase 3
+  model: "phi3"              # must match what you pulled with `ollama pull`
+  host: "http://127.0.0.1:11434"
+  timeout_seconds: 20        # if the LLM is too slow, fall back to a static reply
+
+dashboard:
+  host: "0.0.0.0"
+  port: 5000                 # Flask dashboard
+
+logging:
+  level: "INFO"
+  file: "logs/honeypot.log"

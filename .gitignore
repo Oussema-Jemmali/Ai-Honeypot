@@ -1,0 +1,26 @@
+# .gitignore
+
+# --- Python ---
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# --- Runtime data (never commit attack data) ---
+data/*.db
+data/*.sqlite
+logs/*.log
+
+# --- Secrets and keys ---
+host.key            # fake SSH server private key (generated in Phase 2)
+*.pem
+.env
+config.local.yaml   # your personal overrides
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+config.yaml
+config.yaml

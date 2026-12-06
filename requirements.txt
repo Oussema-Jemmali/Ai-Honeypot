@@ -1,0 +1,7 @@
+# requirements.txt
+paramiko	# fake SSH server
+ollama		# async client to talk to the local LLM
+flask		# web dashboard
+scikit-learn	# TF_IDF
+pyyaml		# reads config.yaml
+pytest		# tests
