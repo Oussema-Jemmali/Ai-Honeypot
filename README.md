@@ -4,9 +4,6 @@ A multi-service honeypot (SSH, Telnet, HTTP) that uses a local LLM (Ollama)
 to generate realistic shell responses, logs every attacker action to SQLite,
 and displays results on a Flask dashboard.
 
-> ⚠️ **Educational project.** Run only inside an isolated lab (Host-Only network).
-> Never expose this honeypot to the internet.
-
 ## Features
 - Fake SSH, Telnet and HTTP services (asyncio)
 - AI-driven fake shell (Ollama + guardrails)
@@ -61,8 +58,8 @@ tests/               # pytest tests
 - [ ] Phase 6: Final report
 
 ## Team
-- Name 1
-- Name 2
+- Jemmali Oussema
+- Mzoughi Fatma
 
 ## Disclaimer
 For educational use in an isolated environment only.
