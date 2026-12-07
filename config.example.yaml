@@ -22,3 +22,25 @@ dashboard:
 logging:
   level: "INFO"
   file: "logs/honeypot.log"
+# ---- Phase 2 additions ----
+
+fake_system:                     # what the attacker believes they are connected to
+  hostname: "srv-backup01"       # shown in the prompt: root@srv-backup01
+  os_banner: "Ubuntu 20.04.6 LTS"
+
+auth:
+  accept_after_attempts: 2       # first (N-1) logins FAIL, the Nth succeeds.
+                                 # Accepting instantly looks suspicious; failing a bit looks real.
+
+ssh:
+  host_key_path: "host.key"      # server identity key, generated on first start (git-ignored!)
+  banner: "SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5"   # version string shown to scanners
+
+http:
+  server_header: "lighttpd/1.4.45"   # makes the page look like a cheap router
+
+limits:                          # protection against attackers abusing the honeypot itself
+  idle_timeout_seconds: 60       # disconnect if the attacker does nothing for 60 s
+  max_session_seconds: 300       # hard cap per session (5 min)
+  max_line_bytes: 1024           # max length of one typed line
+  max_ssh_connections: 50        # max simultaneous SSH threads
