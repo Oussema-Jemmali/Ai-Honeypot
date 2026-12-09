@@ -100,7 +100,7 @@ async def _session(io: TelnetIO, ip: str, port: int):
         if not line:
             continue
         log_event(DB, ip, port, SVC, "command", line)
-        output, quit_ = shell.run(line)
+        output, quit_ = await asyncio.to_thread(shell.run, line)
         if output:
             await io.send(output + "\n")
         if quit_:
