@@ -3,6 +3,7 @@
 # No os.system, no subprocess, no eval anywhere in this project.
 import posixpath
 import shlex
+from honeypot.ai.ollama_client import ai_reply, AI_ENABLED
 
 # Fake directory tree: path -> list of entries
 FAKE_FS = {
@@ -23,6 +24,10 @@ PASSWD = (
 )
 
 
+SILENT_OK = {"mkdir", "rm", "touch", "cp", "mv", "chmod", "chown", "kill",
+             "clear", "export", "unset", "history", "sleep", "rmdir"}
+
+
 class FakeShell:
     """One instance per attacker session (keeps the current directory, user...)."""
 
@@ -32,6 +37,7 @@ class FakeShell:
         self.os_banner = os_banner
         self.home = "/root" if user == "root" else f"/home/{user}"
         self.cwd = self.home
+        self.history = []                       # (command, output) pairs for the LLM
         self.fs = dict(FAKE_FS)                 # copy so sessions never modify the shared dict
         self.fs.setdefault(self.home, [".bashrc"])
         self.files = {                          # fake file contents
@@ -68,7 +74,7 @@ class FakeShell:
         # can only ever reach the methods below, nothing else in the program.
         handler = getattr(self, f"cmd_{cmd}", None)
         if handler is None:
-            return f"bash: {cmd}: command not found", False
+            return self._unknown(line, cmd), False
         return handler(args)
 
     # ---- fake commands: each returns (output, disconnect?) ----
@@ -131,3 +137,47 @@ class FakeShell:
 
     def cmd_curl(self, a):
         return "curl: (7) Failed to connect: Connection timed out", False
+
+    def cmd_df(self, a):
+        return ("Filesystem      Size  Used Avail Use% Mounted on\n"
+                "/dev/sda1        40G   12G   26G  32% /\n"
+                "tmpfs           1.9G     0  1.9G   0% /dev/shm\n"
+                "/dev/sda2       477M  110M  338M  25% /boot"), False
+
+    def cmd_free(self, a):
+        return ("              total        used        free      shared  buff/cache   available\n"
+                "Mem:           3935        1204        1530          12        1200        2480\n"
+                "Swap:          2047           0        2047"), False
+
+    def cmd_date(self, a):
+        return "Tue Dec  8 10:42:31 UTC 2026", False
+
+    def cmd_netstat(self, a):
+        return ("Active Internet connections (servers and established)\n"
+                "Proto Recv-Q Send-Q Local Address           Foreign Address         State\n"
+                "tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN\n"
+                "tcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN\n"
+                "tcp        0      0 127.0.0.1:3306          0.0.0.0:*               LISTEN\n"
+                "tcp        0      0 127.0.0.1:25            0.0.0.0:*               LISTEN"), False
+
+    def cmd_ss(self, a):
+        return ("Netid State   Recv-Q  Send-Q   Local Address:Port    Peer Address:Port\n"
+                "tcp   LISTEN  0       128            0.0.0.0:22           0.0.0.0:*\n"
+                "tcp   LISTEN  0       511            0.0.0.0:80           0.0.0.0:*\n"
+                "tcp   LISTEN  0       80           127.0.0.1:3306         0.0.0.0:*"), False
+
+    def cmd_nmap(self, a):
+        return "bash: nmap: command not found", False
+
+    # ---- Phase 3: unknown commands are answered by the local LLM ----
+    def _unknown(self, line, cmd):
+        fallback = f"bash: {cmd}: command not found"
+        if cmd in SILENT_OK:
+            return ""                            # succeeds silently, like a real shell
+        if not AI_ENABLED:
+            return fallback
+        out = ai_reply(self.hostname, self.user, self.cwd, self.os_banner, self.history, line)
+        if out is None:
+            return fallback                      # guardrail rejected / timeout / error
+        self.history = (self.history + [(line, out)])[-6:]
+        return out
