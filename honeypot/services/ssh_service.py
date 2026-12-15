@@ -3,11 +3,15 @@ import os
 import socket
 import threading
 import time
+import logging
 import paramiko
 from honeypot.config import CFG, ROOT, DB
 from honeypot.db import log_event
 from honeypot.shell import FakeShell
+from honeypot.ai.ollama_client import OllamaClient
 from honeypot.auth import check_login
+logger = logging.getLogger(__name__)
+
 SVC = "ssh"
 HOST = CFG["fake_system"]["hostname"]
 OS = CFG["fake_system"]["os_banner"]
@@ -75,6 +79,29 @@ class HoneypotSSH(paramiko.ServerInterface):
     # The honeypot can never be used as a relay to attack someone else.
 
 
+def _build_llm():
+    """Create the optional local Ollama client from config.yaml.
+
+    Expected shape: ai: {enabled: true, model: phi3, host: http://127.0.0.1:11434,
+    timeout: 20}. The url key is also accepted as an alias for host.
+    """
+    ai_cfg = CFG.get("ai", {}) or {}
+    if not isinstance(ai_cfg, dict) or not ai_cfg.get("enabled", False):
+        logger.info("AI fallback is disabled in config.yaml")
+        return None
+
+    model = ai_cfg.get("model", "phi3")
+    url = ai_cfg.get("host") or ai_cfg.get("url") or "http://127.0.0.1:11434"
+    timeout = ai_cfg.get("timeout_seconds", ai_cfg.get("timeout", 20))
+    try:
+        client = OllamaClient(model=model, url=url, timeout=timeout)
+        logger.info("Ollama fallback enabled (model=%s, url=%s)", model, url)
+        return client
+    except (TypeError, ValueError) as exc:
+        logger.exception("Invalid AI configuration; using static fake shell only: %s", exc)
+        return None
+
+
 def _shell_loop(chan, shell, ip, port):
     def send(text):
         chan.send(text.replace("\n", "\r\n").encode())
@@ -125,11 +152,12 @@ def _shell_loop(chan, shell, ip, port):
 def handle_connection(sock, addr, host_key):
     ip, port = addr[:2]
     log_event(DB, ip, port, SVC, "connect")
-    transport = paramiko.Transport(sock)
-    transport.local_version = BANNER             # pretend to be OpenSSH on Ubuntu
-    transport.add_server_key(host_key)
-    server = HoneypotSSH(ip, port)
+    transport = None
     try:
+        transport = paramiko.Transport(sock)
+        transport.local_version = BANNER          # pretend to be OpenSSH on Ubuntu
+        transport.add_server_key(host_key)
+        server = HoneypotSSH(ip, port)
         transport.start_server(server=server)
         chan = transport.accept(30)              # wait for the client to open a channel
         if chan is None:
@@ -137,7 +165,8 @@ def handle_connection(sock, addr, host_key):
         chan.settimeout(IDLE)
         if not server.ready.wait(10):
             return
-        shell = FakeShell(HOST, server.username or "root", OS)
+        llm = _build_llm()
+        shell = FakeShell(HOST, server.username or "root", OS, llm=llm)
         if server.exec_command:
             log_event(DB, ip, port, SVC, "command", server.exec_command)
             output, _ = shell.run(server.exec_command)
@@ -151,7 +180,13 @@ def handle_connection(sock, addr, host_key):
         log_event(DB, ip, port, SVC, "error", repr(exc))
     finally:
         log_event(DB, ip, port, SVC, "disconnect")
-        transport.close()
+        if transport is not None:
+            transport.close()
+        else:
+            try:
+                sock.close()
+            except OSError:
+                pass
         _slots.release()
 
 
