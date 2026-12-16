@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h2 class="t">Session {{ ip }}:{{ port }} <span class="tag t-{{ service }}">{{ service }}</span></h2>
+<p><a href="/sessions" style="color:#38bdf8">&larr; Retour aux sessions</a></p>
+<div class="card"><div class="scroll">
+<table><tr><th>Heure (UTC)</th><th>Événement</th><th>Contenu</th></tr>
+{% for r in rows %}<tr><td>{{ r.t }}</td><td>{{ r.event }}</td><td>{{ r.data }}</td></tr>
+{% else %}<tr><td colspan="3" class="empty">Aucun événement</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

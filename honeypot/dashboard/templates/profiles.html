@@ -13,7 +13,7 @@
    <div><b>{{ p.avg_cmds }}</b><span class="muted">commandes moy.</span></div>
   </div>
   <div>{% for t in p.top_terms %}<span class="chip">{{ t }}</span>{% endfor %}</div>
-  <p class="muted" style="font-size:12px">IP : {{ p.ips|join(", ") }}</p>
+  <p class="muted" style="font-size:12px">IP : {% for i in p.ips %}<a href="/sessions?period=&ip={{ i }}" style="color:#38bdf8">{{ i }}</a> {% endfor %}</p>
  </div>
 {% else %}<p class="empty">Pas assez de sessions pour construire des profils (il en faut au moins 2).</p>{% endfor %}
 </div>

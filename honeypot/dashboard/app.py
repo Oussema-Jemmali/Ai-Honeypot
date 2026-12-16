@@ -128,6 +128,20 @@ def sessions():
                            services=SERVICES, rows=rows)
 
 
+@app.route("/session")
+def session_detail():
+    ip = request.args.get("ip", "")
+    service = request.args.get("service", "")
+    try:
+        port = int(request.args.get("port", "0"))
+    except ValueError:
+        port = 0
+    rows = query("SELECT substr(ts, 12, 8) AS t, event, data FROM events "
+                 "WHERE src_ip = ? AND src_port = ? AND service = ? ORDER BY id", (ip, port, service))
+    return render_template("session.html", page="sessions", ip=ip, port=port,
+                           service=service, rows=rows)
+
+
 @app.route("/profiles")
 def profiles():
     return render_template("profiles.html", page="profiles", profiles=build_profiles(DB_PATH))
