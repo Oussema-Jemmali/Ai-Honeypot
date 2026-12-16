@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}
+<h2 class="t">Profils d'attaquants</h2>
+<p class="muted">Sessions regroupées par TF-IDF + K-means sur leurs commandes et leurs tentatives de connexion. Les noms sont attribués par des règles sur le comportement moyen de chaque groupe.</p>
+{% set total = profiles|sum(attribute='size') %}
+<div class="pgrid">
+{% for p in profiles %}
+ <div class="card pcard {{ p.name.split(' ')[0]|lower }}">
+  <h3>Profil {{ p.id }} : {{ p.name }}</h3>
+  <div class="bar"><i style="width:{{ (100 * p.size / total)|round }}%"></i></div>
+  <div class="stats">
+   <div><b>{{ p.size }}</b><span class="muted">sessions</span></div>
+   <div><b>{{ p.avg_logins }}</b><span class="muted">connexions moy.</span></div>
+   <div><b>{{ p.avg_cmds }}</b><span class="muted">commandes moy.</span></div>
+  </div>
+  <div>{% for t in p.top_terms %}<span class="chip">{{ t }}</span>{% endfor %}</div>
+  <p class="muted" style="font-size:12px">IP : {{ p.ips|join(", ") }}</p>
+ </div>
+{% else %}<p class="empty">Pas assez de sessions pour construire des profils (il en faut au moins 2).</p>{% endfor %}
+</div>
+{% endblock %}

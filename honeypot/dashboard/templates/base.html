@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Honeypot</title>
+<style>
+ :root{--bg:#0b1120;--panel:#131c31;--line:#25314d;--txt:#e2e8f0;--mut:#8b9bb8;--acc:#38bdf8}
+ *{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh}
+ aside{width:210px;background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;flex-shrink:0}
+ aside h1{font-size:17px;margin:0 0 4px} aside small{color:var(--mut)}
+ aside nav{margin-top:24px;display:flex;flex-direction:column;gap:4px}
+ aside a{color:var(--mut);text-decoration:none;padding:9px 12px;border-radius:6px;font-size:14px}
+ aside a:hover{background:#1b2742;color:var(--txt)} aside a.on{background:#1b2742;color:var(--acc);font-weight:600}
+ main{flex:1;min-width:0;padding:22px 26px}
+ h2.t{margin:0 0 16px;font-size:22px}
+ .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+ .filters select,.filters input,.btn{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px}
+ .btn{cursor:pointer;text-decoration:none} .btn.p{background:var(--acc);color:#04202e;border-color:var(--acc);font-weight:600}
+ .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+ .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+ .kpi b{display:block;font-size:26px;margin-top:2px} .kpi span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+ .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+ .card h3{margin:0 0 14px;font-size:14px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+ .row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+ .lbl{width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace}
+ .bar{flex:1;background:#1f2b47;height:10px;border-radius:5px;overflow:hidden} .bar i{display:block;height:100%;background:var(--acc);border-radius:5px}
+ .num{min-width:32px;text-align:right;font-weight:600}
+ .donut{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+ .legend div{margin:6px 0;font-size:13px} .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+ .hours{display:flex;align-items:flex-end;gap:4px;height:130px}
+ .hours div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mut)}
+ .hours i{display:block;width:100%;background:var(--acc);border-radius:3px 3px 0 0;min-height:3px}
+ .scroll{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:12.5px;font-family:monospace}
+ th{color:var(--mut);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)} td{padding:6px 8px;border-bottom:1px solid #1b2742;white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}
+ .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;background:#1f2b47}
+ .t-ssh{color:#38bdf8}.t-telnet{color:#a78bfa}.t-http{color:#34d399}
+ .muted{color:var(--mut)} .empty{color:var(--mut);font-size:13px}
+ .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+ .pcard{border-left:4px solid var(--acc)} .pcard h3{color:var(--txt);font-size:16px;text-transform:none;letter-spacing:0}
+ .pcard.dropper{border-left-color:#f87171}.pcard.explorateur{border-left-color:#fbbf24}
+ .pcard.brute-force{border-left-color:#a78bfa}.pcard.scanner{border-left-color:#34d399}
+ .stats{display:flex;gap:18px;margin:10px 0;font-size:13px} .stats b{display:block;font-size:20px}
+ .chip{display:inline-block;background:#1f2b47;border-radius:4px;padding:2px 8px;margin:2px;font:12px monospace}
+ @media(max-width:760px){body{flex-direction:column}aside{width:100%;border-right:0;border-bottom:1px solid var(--line)}aside nav{flex-direction:row;margin-top:12px}main{padding:16px}}
+</style></head><body>
+<aside><h1>AI Honeypot</h1><small>SSH · Telnet · HTTP</small>
+ <nav>
+  <a href="/" class="{{ 'on' if page=='index' }}">Vue d'ensemble</a>
+  <a href="/sessions" class="{{ 'on' if page=='sessions' }}">Sessions</a>
+  <a href="/profiles" class="{{ 'on' if page=='profiles' }}">Profils</a>
+ </nav></aside>
+<main>{% block body %}{% endblock %}</main>
+</body></html>
