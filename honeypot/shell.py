@@ -1,3 +1,11 @@
+"""Faux shell Linux (BF6, BF7).
+Rôle : répondre aux commandes de l'attaquant SANS jamais rien exécuter.
+Ordre de décision : 1) commande connue (cmd_xxx) -> réponse statique,
+2) commande inconnue -> LLM local (Ollama) filtré par les garde-fous,
+3) échec ou rejet du LLM -> "command not found".
+Chaque session a son propre système de fichiers virtuel, en mémoire (RAM).
+Aucun os.system, subprocess ni eval : sécurité garantie par conception.
+"""
 # honeypot/shell.py: a FAKE shell. It never runs anything on the real system.
 # Every command is a lookup in a Python dictionary or a hard-coded string.
 # No os.system, no subprocess, no eval anywhere in this project.

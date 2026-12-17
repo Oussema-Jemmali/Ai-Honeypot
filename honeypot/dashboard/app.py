@@ -1,3 +1,8 @@
+"""Tableau de bord Flask (BF8, BF11), en LECTURE SEULE sur SQLite.
+Pages : vue d'ensemble, sessions, détail de session, profils, export CSV.
+Sécurité : requêtes SQL paramétrées, texte des attaquants échappé par Jinja,
+export CSV neutralisé, aucune ressource externe (le honeypot est isolé).
+"""
 # honeypot/dashboard/app.py: read-only dashboard over the SQLite events table.
 import csv
 import io

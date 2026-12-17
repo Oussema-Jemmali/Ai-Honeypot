@@ -1,3 +1,9 @@
+"""Profilage des attaquants (BF9), apprentissage non supervisé.
+1) chaque session reçoit un type de comportement (règles),
+2) TF-IDF transforme les commandes en vecteurs, K-means regroupe les sessions,
+3) un groupe porte le nom de son type majoritaire ; la pureté mesure la qualité.
+k est choisi avec le score de silhouette.
+"""
 # honeypot/ml/profiling.py: group attacker sessions into behavioural profiles.
 # 1) every session gets a behaviour type (rules)  2) TF-IDF + K-means group similar sessions
 # 3) a group is named after the majority type of its sessions.

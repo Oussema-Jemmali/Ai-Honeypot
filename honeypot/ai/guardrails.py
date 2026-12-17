@@ -1,3 +1,8 @@
+"""Garde-fous (BF7) : filtre tout ce que le LLM dit AVANT l'attaquant.
+- clean_input : coupe les commandes trop longues (limite le prompt injection)
+- check_output : retire le Markdown, rejette les phrases qui trahissent l'IA,
+  limite la taille. Retourne None si la réponse doit être refusée.
+"""
 # honeypot/ai/guardrails.py: filters everything the LLM says BEFORE the attacker sees it.
 import re
 

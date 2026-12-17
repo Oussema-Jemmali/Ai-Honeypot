@@ -1,3 +1,8 @@
+"""Client Ollama (BF6) : demande au LLM local ce qu'un vrai serveur afficherait.
+Le prompt système donne le rôle (terminal Ubuntu) ; l'historique de session
+garde les réponses cohérentes. Toute erreur ou délai dépassé renvoie None,
+et le shell utilise alors sa réponse statique de repli (fiabilité).
+"""
 # honeypot/ai/ollama_client.py: asks the local LLM what a real server would print.
 import ollama
 from honeypot.config import CFG
