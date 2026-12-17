@@ -29,3 +29,5 @@ host.key
 data/*.db
 venv/
 __pycache__/
+data/*.db.old
+*.db.old
