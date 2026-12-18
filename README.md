@@ -95,7 +95,7 @@ The system also performs attacker profiling using machine learning techniques to
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-user>/ai-honeypot.git
+git clone https://github.com/Oussema-Jemmali/Ai-Honeypot.git
 cd ai-honeypot
 ```
 
