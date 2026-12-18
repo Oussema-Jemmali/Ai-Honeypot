@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block body %}
+<h2 class="t">Profils d'attaquants</h2>
+<p class="muted">Chaque session reçoit un type de comportement. TF-IDF + K-means regroupent les sessions proches, et chaque groupe porte le nom de son type majoritaire.</p>
+{% set total = profiles|sum(attribute='size') %}
+<div class="pgrid">
+{% for p in profiles %}
+ <div class="card pcard {{ p.name.split(' ')[0]|lower }}">
+  <h3>Profil {{ p.id }} : {{ p.name }}</h3>
+  <div class="bar"><i style="width:{{ (100 * p.size / total)|round }}%"></i></div>
+  <div class="stats">
+   <div><b>{{ p.size }}</b><span class="muted">sessions</span></div>
+   <div><b>{{ p.avg_logins }}</b><span class="muted">connexions moy.</span></div>
+   <div><b>{{ p.avg_cmds }}</b><span class="muted">commandes moy.</span></div>
+   <div><b>{{ p.purity }} %</b><span class="muted">pureté</span></div>
+  </div>
+  <div>{% for t in p.top_terms %}<span class="chip">{{ t }}</span>{% endfor %}</div>
+  <p class="muted" style="font-size:12px">Répartition : {{ p.mix }}</p>
+  <p class="muted" style="font-size:12px">IP : {% for i in p.ips %}<a href="/sessions?period=&ip={{ i }}" style="color:#38bdf8">{{ i }}</a> {% endfor %}</p>
+ </div>
+{% else %}<p class="empty">Pas assez de sessions pour construire des profils (il en faut au moins 2).</p>{% endfor %}
+</div>
+{% endblock %}

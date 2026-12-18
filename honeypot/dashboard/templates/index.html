@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block body %}
+<meta http-equiv="refresh" content="15">
+<h2 class="t">Vue d'ensemble</h2>
+{% include "filters.html" %}
+<div class="kpis">
+ <div class="kpi"><span>Événements</span><b>{{ kpi.events }}</b></div>
+ <div class="kpi"><span>Sessions</span><b>{{ kpi.sessions }}</b></div>
+ <div class="kpi"><span>IP uniques</span><b>{{ kpi.ips }}</b></div>
+ <div class="kpi"><span>Tentatives de connexion</span><b>{{ kpi.logins }}</b></div>
+ <div class="kpi"><span>Commandes</span><b>{{ kpi.commands }}</b></div>
+</div>
+
+{% macro bars(title, rows) %}
+<div class="card"><h3>{{ title }}</h3>
+{% for r in rows %}<div class="row"><span class="lbl" title="{{ r.label }}">{{ r.label or "(vide)" }}</span>
+ <span class="bar"><i style="width:{{ r.pct }}%"></i></span><span class="num">{{ r.c }}</span></div>
+{% else %}<p class="empty">Aucune donnée</p>{% endfor %}</div>
+{% endmacro %}
+
+<div class="grid">
+ <div class="card"><h3>Attaques par service</h3>
+  {% if by_service %}<div class="donut">
+   <svg width="130" height="130" viewBox="0 0 36 36">
+    <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#1f2b47" stroke-width="5"/>
+    {% for s in by_service %}<circle cx="18" cy="18" r="15.9155" fill="none" stroke="{{ s.color }}" stroke-width="5"
+      stroke-dasharray="{{ s.pct }} {{ 100 - s.pct }}" stroke-dashoffset="{{ s.offset }}"/>{% endfor %}
+   </svg>
+   <div class="legend">{% for s in by_service %}<div><span class="dot" style="background:{{ s.color }}"></span>{{ s.service }} <b>{{ s.c }}</b> <span class="muted">({{ s.pct }} %)</span></div>{% endfor %}</div>
+  </div>{% else %}<p class="empty">Aucune donnée</p>{% endif %}
+ </div>
+ <div class="card" style="grid-column:span 2;min-width:300px"><h3>Activité par heure (UTC)</h3>
+  {% if hours %}<div class="hours">{% for h in hours %}<div title="{{ h.c }} événements"><i style="height:{{ h.pct }}%"></i>{{ h.label }}</div>{% endfor %}</div>
+  {% else %}<p class="empty">Aucune donnée</p>{% endif %}
+ </div>
+</div>
+
+<div class="grid">
+ {{ bars("Mots de passe les plus testés", passwords) }}
+ {{ bars("Identifiants les plus testés", users) }}
+ {{ bars("IP sources les plus actives", top_ips) }}
+ {{ bars("Commandes les plus tapées", commands) }}
+</div>
+
+<div class="card"><h3>Dernières actions</h3><div class="scroll">
+<table><tr><th>Heure</th><th>IP</th><th>Service</th><th>Événement</th><th>Contenu</th></tr>
+{% for e in recent %}<tr><td>{{ e.t }}</td><td>{{ e.src_ip }}</td><td><span class="tag t-{{ e.service }}">{{ e.service }}</span></td><td>{{ e.event }}</td><td title="{{ e.data }}">{{ e.data }}</td></tr>
+{% else %}<tr><td colspan="5" class="empty">Aucune donnée</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

@@ -24,3 +24,10 @@ config.local.yaml   # your personal overrides
 .DS_Store
 config.yaml
 config.yaml
+config.yaml
+host.key
+data/*.db
+venv/
+__pycache__/
+data/*.db.old
+*.db.old

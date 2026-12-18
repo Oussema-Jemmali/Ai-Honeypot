@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h2 class="t">Sessions</h2>
+{% include "filters.html" %}
+<div class="card"><div class="scroll">
+<table><tr><th>Début (UTC)</th><th>IP</th><th>Port</th><th>Service</th><th>Événements</th><th>Connexions</th><th>Commandes</th></tr>
+{% for r in rows %}<tr><td>{{ r.start }}</td><td><a href="/session?ip={{ r.src_ip }}&port={{ r.src_port }}&service={{ r.service }}" style="color:#38bdf8">{{ r.src_ip }}</a></td><td>{{ r.src_port }}</td>
+ <td><span class="tag t-{{ r.service }}">{{ r.service }}</span></td><td>{{ r.n }}</td><td>{{ r.logins }}</td><td>{{ r.cmds }}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">Aucune session</td></tr>{% endfor %}</table></div></div>
+{% endblock %}
