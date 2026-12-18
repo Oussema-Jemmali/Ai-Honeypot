@@ -10,10 +10,10 @@ database:
   path: "data/honeypot.db"   # SQLite file storing every event
 
 ai:
-  enabled: false             # switch to true in Phase 3
+  enabled: true             # switch to true in Phase 3
   model: "phi3"              # must match what you pulled with `ollama pull`
   host: "http://127.0.0.1:11434"
-  timeout_seconds: 20        # if the LLM is too slow, fall back to a static reply
+  timeout_seconds: 120        # if the LLM is too slow, fall back to a static reply
 
 dashboard:
   host: "0.0.0.0"
