@@ -96,7 +96,7 @@ The system also performs attacker profiling using machine learning techniques to
 
 ```bash
 git clone https://github.com/Oussema-Jemmali/Ai-Honeypot.git
-cd ai-honeypot
+cd ~/honeypot
 ```
 
 ### 2. Create and activate a virtual environment
